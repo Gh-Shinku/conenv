@@ -143,13 +143,17 @@ target: '{{ .home }}/.config/example/config.toml'
 
 ## Managed files
 
-A component can link repository content or render a template:
+A component can link repository content, copy a regular file, or render a template:
 
 ```yaml
 files:
   - source: dotfiles/gitconfig
     target: '{{ .home }}/.gitconfig'
     mode: link
+  - source: bin/hello
+    target: '{{ .home }}/.local/bin/hello'
+    mode: copy
+    executable: true
   - source: templates/tool.toml.tmpl
     target: '{{ .home }}/.config/tool/config.toml'
     mode: render
@@ -157,6 +161,8 @@ files:
 ```
 
 `link` creates a symbolic link and never silently falls back to copying. On Windows, enable Developer Mode or otherwise grant symbolic-link permission.
+
+`copy` preserves every byte, including shell variables and template delimiters. Reapply after editing the source. On Unix, conenv checks and restores destination permissions on apply. Copies use 0644 (0600 for sensitive files). Set `executable: true` on a copy for 0755 (0700 for sensitive files). Windows ignores Unix permission bits. A copy replaces a destination symlink without changing its referent.
 
 `render` executes a Go text template and replaces the destination atomically:
 
@@ -242,7 +248,7 @@ checks:
     args: [--version]
 ```
 
-`conenv status --check` combines custom checks with desired-state checks for packages, links, rendered files, agent configuration, and skills. Without `--check`, `status` reports drift but does not execute these checks.
+`conenv status --check` combines custom checks with desired-state checks for packages, links, copied and rendered files, agent configuration, and skills. Without `--check`, `status` reports drift but does not execute these checks.
 
 ## Agents
 

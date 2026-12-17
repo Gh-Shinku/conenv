@@ -43,11 +43,12 @@ type Package struct {
 }
 
 type ManagedFile struct {
-	Name      string `yaml:"name,omitempty" json:"name,omitempty"`
-	Source    string `yaml:"source" json:"source"`
-	Target    string `yaml:"target" json:"target"`
-	Mode      string `yaml:"mode" json:"mode"`
-	Sensitive bool   `yaml:"sensitive,omitempty" json:"sensitive,omitempty"`
+	Name       string `yaml:"name,omitempty" json:"name,omitempty"`
+	Source     string `yaml:"source" json:"source"`
+	Target     string `yaml:"target" json:"target"`
+	Mode       string `yaml:"mode" json:"mode"`
+	Executable bool   `yaml:"executable,omitempty" json:"executable,omitempty"`
+	Sensitive  bool   `yaml:"sensitive,omitempty" json:"sensitive,omitempty"`
 }
 
 type Skill struct {
@@ -88,16 +89,17 @@ type NamedComponent struct {
 }
 
 type Action struct {
-	Kind      string `json:"kind"`
-	Component string `json:"component"`
-	Summary   string `json:"summary"`
-	Target    string `json:"target,omitempty"`
-	Source    string `json:"source,omitempty"`
-	Manager   string `json:"manager,omitempty"`
-	PackageID string `json:"packageId,omitempty"`
-	Version   string `json:"version,omitempty"`
-	Sensitive bool   `json:"sensitive,omitempty"`
-	Content   []byte `json:"-"`
+	Kind       string `json:"kind"`
+	Component  string `json:"component"`
+	Summary    string `json:"summary"`
+	Target     string `json:"target,omitempty"`
+	Source     string `json:"source,omitempty"`
+	Manager    string `json:"manager,omitempty"`
+	PackageID  string `json:"packageId,omitempty"`
+	Version    string `json:"version,omitempty"`
+	Sensitive  bool   `json:"sensitive,omitempty"`
+	Content    []byte `json:"-"`
+	Executable bool   `json:"executable,omitempty"`
 }
 
 type Plan struct {

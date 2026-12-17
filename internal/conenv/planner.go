@@ -60,6 +60,25 @@ func BuildPlan(r *Resolved) (*Plan, error) {
 				}
 				action.Kind = "link"
 				action.Summary = fmt.Sprintf("link %s -> %s", target, source)
+			} else if file.Mode == "copy" {
+				action.Kind = "copy"
+				action.Executable = file.Executable
+				action.Content, err = os.ReadFile(source)
+				if err != nil {
+					return nil, fmt.Errorf("copy %s: %w", source, err)
+				}
+				plan.Resources = append(plan.Resources, ManagedResource{Component: component.Name, Kind: "copy", Target: target, Digest: digestBytes(action.Content)})
+				equal, err := sameCopy(action)
+				if err != nil {
+					return nil, err
+				}
+				if equal {
+					continue
+				}
+				action.Summary = fmt.Sprintf("copy %s -> %s", source, target)
+				if runtime.GOOS != "windows" {
+					action.Summary += fmt.Sprintf(" (%04o)", action.permissions())
+				}
 			} else {
 				content, containsSecret, err := renderFile(source, r.Variables, r.Secrets)
 				if err != nil {
@@ -312,6 +331,23 @@ func digestString(value string) string {
 func digestBytes(value []byte) string {
 	sum := sha256.Sum256(value)
 	return "sha256:" + hex.EncodeToString(sum[:])
+}
+
+func sameCopy(action Action) (bool, error) {
+	info, err := os.Lstat(action.Target)
+	if os.IsNotExist(err) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	if !info.Mode().IsRegular() {
+		return false, nil
+	}
+	if runtime.GOOS != "windows" && info.Mode().Perm() != action.permissions() {
+		return false, nil
+	}
+	return sameContent(action.Target, action.Content)
 }
 
 func sameContent(path string, desired []byte) (bool, error) {

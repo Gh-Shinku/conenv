@@ -266,8 +266,11 @@ func validateManifest(m *Manifest, root string) error {
 			}
 		}
 		for i, file := range c.Files {
-			if file.Source == "" || file.Target == "" || (file.Mode != "link" && file.Mode != "render") {
-				problems = append(problems, fmt.Sprintf("component %q file %d requires source, target, and mode link or render", name, i))
+			if file.Source == "" || file.Target == "" || (file.Mode != "link" && file.Mode != "render" && file.Mode != "copy") {
+				problems = append(problems, fmt.Sprintf("component %q file %d requires source, target, and mode link, copy or render", name, i))
+			}
+			if file.Executable && file.Mode != "copy" {
+				problems = append(problems, fmt.Sprintf("component %q file %d requires mode copy for executable files", name, i))
 			}
 		}
 		if len(c.Agents) > 0 {
@@ -413,8 +416,10 @@ func ValidateScope(r *Resolved) error {
 			if !filepath.IsAbs(source) {
 				source = filepath.Join(r.Root, source)
 			}
-			if _, err := os.Stat(source); err != nil {
+			if info, err := os.Stat(source); err != nil {
 				return fmt.Errorf("component %q source %q: %w", component.Name, file.Source, err)
+			} else if file.Mode == "copy" && !info.Mode().IsRegular() {
+				return fmt.Errorf("component %q copy source %q must be a regular file", component.Name, file.Source)
 			}
 		}
 	}

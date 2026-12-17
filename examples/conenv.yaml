@@ -7,6 +7,15 @@ profiles:
     components: [vim, ai-agents]
 
 components:
+  bin:
+    category: program
+    platforms: [linux, darwin]
+    files:
+      - source: bin/hello
+        target: '{{ .home }}/.local/bin/hello'
+        mode: copy
+        executable: true
+
   vim:
     category: program
     description: Vim editor configuration

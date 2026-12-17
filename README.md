@@ -1,6 +1,6 @@
 # conenv
 
-`conenv` is a declarative, repository-first manager for personal development environments. It installs tools, links or renders configuration files, provisions agent harness configuration with skills and MCP servers, detects drift, and can undo an applied run.
+`conenv` is a declarative, repository-first manager for personal development environments. It installs tools, links or renders configuration files, copies scripts with executable permissions, provisions agent harness configuration with skills and MCP servers, detects drift, and can undo an applied run.
 
 The CLI and configuration repository are deliberately independent. Windows is the supported v0.1 runtime; the Go core and manifest format are designed to accommodate Linux and macOS later.
 

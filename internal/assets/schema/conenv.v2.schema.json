@@ -133,11 +133,14 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["source", "target", "mode"],
+      "if": { "properties": { "mode": { "const": "copy" } } },
+      "else": { "properties": { "executable": { "const": false } } },
       "properties": {
         "name": { "type": "string" },
         "source": { "type": "string", "minLength": 1 },
         "target": { "type": "string", "minLength": 1 },
-        "mode": { "enum": ["link", "render"] },
+        "mode": { "enum": ["link", "copy", "render"] },
+        "executable": { "type": "boolean" },
         "sensitive": { "type": "boolean" }
       }
     },

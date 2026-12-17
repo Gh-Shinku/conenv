@@ -61,6 +61,19 @@ func Apply(plan *Plan) (*RunRecord, error) {
 	return &run, nil
 }
 
+func (action Action) permissions() os.FileMode {
+	if action.Executable {
+		if action.Sensitive {
+			return 0o700
+		}
+		return 0o755
+	}
+	if action.Sensitive {
+		return 0o600
+	}
+	return 0o644
+}
+
 func applyFilesystemAction(action Action) error {
 	if err := os.MkdirAll(filepath.Dir(action.Target), 0o755); err != nil {
 		return err
@@ -68,12 +81,8 @@ func applyFilesystemAction(action Action) error {
 	switch action.Kind {
 	case "link", "agent_skill":
 		return os.Symlink(action.Source, action.Target)
-	case "render", "agent_config":
-		mode := os.FileMode(0o644)
-		if action.Sensitive {
-			mode = 0o600
-		}
-		return atomicWrite(action.Target, action.Content, mode)
+	case "copy", "render", "agent_config":
+		return atomicWrite(action.Target, action.Content, action.permissions())
 	default:
 		return fmt.Errorf("unsupported action kind %q", action.Kind)
 	}
